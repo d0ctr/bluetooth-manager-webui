@@ -1,0 +1,11 @@
+[package]
+name = "bluetooth-manager-webui"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8" }
+askama = { version = "0.15" }
+bluer = { version = "0.17.4", features = ["full"] }
+futures = { version = "0.3.31", default-features = false }

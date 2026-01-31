@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+
+{% import "macro.html" as m -%}
+
+{%- block head -%}
+<title>Scan</title>
+{%- endblock -%}
+
+{%- block body %}
+<div class="container-sm p-5">
+    <ul class="list-group">
+        {% for device in devices -%}
+        <li class="list-group-item">{{ m::device(device.id, device.name, device.status) }}</li>
+        {%- endfor %}
+    </ul>
+</div>
+{%- endblock %}
