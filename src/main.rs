@@ -24,6 +24,7 @@ async fn main() -> std::io::Result<()> {
     let router = Router::new()
         .route("/health", get(handlers::health))
         .route("/scan", get(handlers::scan))
+        .route("/scan/poll", get(handlers::scan_poll))
         .with_state(manager)
         ;
 

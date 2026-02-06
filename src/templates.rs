@@ -5,6 +5,8 @@ use askama::Template;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response, Html};
 
+use crate::bt;
+
 pub struct HtmlTemplate<T>(T);
 
 impl<T> HtmlTemplate<T>
@@ -36,6 +38,10 @@ pub trait ToTemplateStruct {
     type Output;
 
     fn to_template_struct(&self) -> Self::Output;
+
+    fn to_html(&self) -> HtmlTemplate<Self::Output> {
+        HtmlTemplate(self.to_template_struct())
+    }
 }
 
 #[derive(Template)]
@@ -43,21 +49,45 @@ pub trait ToTemplateStruct {
 struct Layout {
 }
 
+#[derive(Template)]
+#[template(path = "device.html")]
 pub struct Device {
     id: String,
     name: String,
-    status: String
+    state: String,
+    state_badge: String,
+    signal_level: String
 }
 
-impl Device {
-    pub fn new(id: String, name: String, status: String) -> Device {
+impl ToTemplateStruct for bt::Device {
+    type Output = Device;
+
+    fn to_template_struct(&self) -> Self::Output {
+        let state_badge = match self.state() {
+            bt::DeviceState::NA => "text-bg-secondary",
+            bt::DeviceState::Paired => "text-bg-primary",
+            bt::DeviceState::Connected => "text-bg-success",
+            bt::DeviceState::Disconnected => "text-bg-secondary"
+        };
+
+        let signal_level = match self.signal_strength() {
+            Some(-20..   ) => "4",
+            Some(-40..-20) => "3",
+            Some(-60..-40) => "2",
+            Some(-80..-60) => "1",
+                         _ => "0",
+        };
+
         Device {
-            id,
-            name,
-            status
+            id: String::from(self.id()),
+            name: String::from(self.name()),
+            state: String::from(self.state().name()),
+            state_badge: String::from(state_badge),
+            signal_level: String::from(signal_level)
         }
     }
 }
+
 
 #[derive(Template)]
 #[template(path = "scan.html")]
@@ -73,3 +103,11 @@ impl Scan {
     }
 }
 
+impl ToTemplateStruct for bt::ScanResult {
+    type Output = Scan;
+
+    fn to_template_struct(&self) -> Self::Output {
+        let devices = self.devices().iter().map(|d| d.to_template_struct()).collect();
+        Scan::new(devices)
+    }
+}
